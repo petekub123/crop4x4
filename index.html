@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Christmas Image Splitter</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS (via CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Config for Custom Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepGreen: '#0f2b1d',
+                        luxuryGold: '#d4af37',
+                        goldHover: '#b59021',
+                        darkRed: '#8a1c22',
+                        creamWhite: '#fdfbf7',
+                    },
+                    fontFamily: {
+                        playfair: ['"Playfair Display"', 'serif'],
+                        sarabun: ['"Sarabun"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'luxury': '0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+                        'gold-glow': '0 0 15px rgba(212, 175, 55, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f2b1d; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4af37; 
+            border-radius: 4px;
+        }
+
+        /* Snow Animation */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: #fff;
+            font-size: 1em;
+            font-family: Arial, sans-serif;
+            text-shadow: 0 0 5px #000;
+            z-index: 0;
+            user-select: none;
+            cursor: default;
+            animation-name: snowflakes-fall, snowflakes-shake;
+            animation-duration: 10s, 3s;
+            animation-timing-function: linear, ease-in-out;
+            animation-iteration-count: infinite, infinite;
+            animation-play-state: running, running;
+            opacity: 0.6;
+        }
+
+        @keyframes snowflakes-fall {
+            0% { top: -10%; }
+            100% { top: 100%; }
+        }
+
+        @keyframes snowflakes-shake {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(80px); }
+        }
+
+        /* Randomize Snowflakes */
+        .snowflake:nth-of-type(0) { left: 1%; animation-delay: 0s, 0s; }
+        .snowflake:nth-of-type(1) { left: 10%; animation-delay: 1s, 1s; }
+        .snowflake:nth-of-type(2) { left: 20%; animation-delay: 6s, .5s; }
+        .snowflake:nth-of-type(3) { left: 30%; animation-delay: 4s, 2s; }
+        .snowflake:nth-of-type(4) { left: 40%; animation-delay: 2s, 2s; }
+        .snowflake:nth-of-type(5) { left: 50%; animation-delay: 8s, 3s; }
+        .snowflake:nth-of-type(6) { left: 60%; animation-delay: 6s, 2s; }
+        .snowflake:nth-of-type(7) { left: 70%; animation-delay: 2.5s, 1s; }
+        .snowflake:nth-of-type(8) { left: 80%; animation-delay: 1s, 0s; }
+        .snowflake:nth-of-type(9) { left: 90%; animation-delay: 3s, 1.5s; }
+        
+        /* Gold Gradient Text */
+        .text-gradient-gold {
+            background: linear-gradient(to right, #d4af37, #f3e5ab, #d4af37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 3s linear infinite;
+        }
+
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+    </style>
+</head>
+<body class="bg-deepGreen min-h-screen flex items-center justify-center font-sarabun text-deepGreen relative overflow-x-hidden selection:bg-luxuryGold selection:text-white">
+
+    <!-- Snow Container -->
+    <div id="snow-container" aria-hidden="true">
+        <div class="snowflake">❅</div><div class="snowflake">❆</div><div class="snowflake">❅</div>
+        <div class="snowflake">❆</div><div class="snowflake">❅</div><div class="snowflake">❆</div>
+        <div class="snowflake">❅</div><div class="snowflake">❆</div><div class="snowflake">❅</div>
+        <div class="snowflake">❆</div>
+    </div>
+
+    <!-- Main Card -->
+    <main class="relative z-10 w-full max-w-2xl mx-4 my-8 bg-creamWhite rounded-xl shadow-luxury overflow-hidden border-2 border-luxuryGold/30">
+        
+        <!-- Decoration Header -->
+        <div class="h-2 bg-gradient-to-r from-darkRed via-luxuryGold to-darkRed"></div>
+
+        <div class="p-6 md:p-10">
+            <!-- Header -->
+            <header class="text-center mb-8">
+                <h1 class="font-playfair text-3xl md:text-4xl font-bold mb-2 text-deepGreen tracking-wide">
+                    Christmas <span class="text-gradient-gold">Image Splitter</span>
+                </h1>
+                <p class="text-gray-600 text-sm md:text-base italic">
+                    "แบ่งปันความทรงจำอันล้ำค่าของคุณ ออกเป็น 4 ส่วนอย่างงดงาม"
+                </p>
+            </header>
+
+            <!-- Section 1: Upload Area -->
+            <div id="upload-section" class="transition-all duration-300">
+                <div 
+                    id="dropzone"
+                    class="border-2 border-dashed border-luxuryGold/50 rounded-lg p-10 text-center cursor-pointer hover:bg-luxuryGold/10 transition-colors group"
+                >
+                    <input type="file" id="file-input" class="hidden" accept="image/*">
+                    <div class="mb-4 text-luxuryGold group-hover:scale-110 transition-transform duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <p class="text-lg font-semibold text-deepGreen mb-1">คลิกเพื่อเลือกรูปภาพ</p>
+                    <p class="text-sm text-gray-500">หรือลากไฟล์มาวางที่นี่ (รองรับทุกขนาด)</p>
+                </div>
+            </div>
+
+            <!-- Section 2: Preview Area (Hidden by default) -->
+            <div id="preview-section" class="hidden text-center animate-fade-in">
+                <div class="relative inline-block rounded-lg overflow-hidden shadow-gold-glow border border-luxuryGold max-w-full">
+                    <img id="preview-image" src="" alt="Preview" class="max-h-[60vh] object-contain block">
+                    
+                    <!-- Close Button -->
+                    <button 
+                        id="remove-btn"
+                        class="absolute top-2 right-2 bg-darkRed text-white rounded-full p-1.5 hover:bg-red-700 transition-colors shadow-md z-20"
+                        title="ลบรูปภาพ"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="mt-6">
+                    <button 
+                        id="split-btn"
+                        class="bg-gradient-to-r from-luxuryGold to-yellow-400 text-deepGreen font-bold py-3 px-8 rounded-full shadow-lg transform hover:-translate-y-1 hover:shadow-gold-glow transition-all duration-300 flex items-center justify-center mx-auto gap-2"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        ตัดภาพเป็น 4 ช่อง
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section 3: Results Area (Hidden by default) -->
+            <div id="result-section" class="hidden animate-fade-in mt-6">
+                
+                <!-- Download All Button -->
+                <div class="text-center mb-8">
+                     <button 
+                        id="download-zip-btn"
+                        class="w-full md:w-auto bg-deepGreen text-luxuryGold border border-luxuryGold font-bold py-3 px-8 rounded-full shadow-lg hover:bg-opacity-90 transition-all duration-300 flex items-center justify-center mx-auto gap-2"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        ดาวน์โหลดทั้งหมด (.ZIP)
+                    </button>
+                </div>
+
+                <!-- Grid 2x2 -->
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Images will be injected here -->
+                    <div class="split-item text-center">
+                        <img id="img-0" class="rounded-lg shadow-md mb-2 w-full h-auto border border-gray-200" alt="Top Left">
+                        <button onclick="downloadSingle(0)" class="text-xs md:text-sm bg-luxuryGold/20 hover:bg-luxuryGold text-deepGreen font-semibold py-1.5 px-3 rounded transition-colors w-full">บันทึกรูปนี้</button>
+                    </div>
+                    <div class="split-item text-center">
+                        <img id="img-1" class="rounded-lg shadow-md mb-2 w-full h-auto border border-gray-200" alt="Top Right">
+                        <button onclick="downloadSingle(1)" class="text-xs md:text-sm bg-luxuryGold/20 hover:bg-luxuryGold text-deepGreen font-semibold py-1.5 px-3 rounded transition-colors w-full">บันทึกรูปนี้</button>
+                    </div>
+                    <div class="split-item text-center">
+                        <img id="img-2" class="rounded-lg shadow-md mb-2 w-full h-auto border border-gray-200" alt="Bottom Left">
+                        <button onclick="downloadSingle(2)" class="text-xs md:text-sm bg-luxuryGold/20 hover:bg-luxuryGold text-deepGreen font-semibold py-1.5 px-3 rounded transition-colors w-full">บันทึกรูปนี้</button>
+                    </div>
+                    <div class="split-item text-center">
+                        <img id="img-3" class="rounded-lg shadow-md mb-2 w-full h-auto border border-gray-200" alt="Bottom Right">
+                        <button onclick="downloadSingle(3)" class="text-xs md:text-sm bg-luxuryGold/20 hover:bg-luxuryGold text-deepGreen font-semibold py-1.5 px-3 rounded transition-colors w-full">บันทึกรูปนี้</button>
+                    </div>
+                </div>
+
+                <div class="text-center mt-8">
+                     <button 
+                        id="reset-all-btn"
+                        class="text-sm text-gray-500 hover:text-darkRed underline decoration-dotted transition-colors"
+                    >
+                        เริ่มทำรูปใหม่
+                    </button>
+                </div>
+            </div>
+
+        </div>
+        
+        <!-- Decoration Footer -->
+        <div class="h-2 bg-gradient-to-r from-darkRed via-luxuryGold to-darkRed"></div>
+    </main>
+
+    <!-- Logic -->
+    <script>
+        // DOM Elements
+        const uploadSection = document.getElementById('upload-section');
+        const previewSection = document.getElementById('preview-section');
+        const resultSection = document.getElementById('result-section');
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('file-input');
+        const previewImage = document.getElementById('preview-image');
+        const removeBtn = document.getElementById('remove-btn');
+        const splitBtn = document.getElementById('split-btn');
+        const resetAllBtn = document.getElementById('reset-all-btn');
+        const downloadZipBtn = document.getElementById('download-zip-btn');
+
+        // State
+        let originalImage = new Image();
+        let splitBlobs = []; // Array to store blobs [tl, tr, bl, br]
+        let originalFileName = "image";
+
+        // --- Event Listeners ---
+
+        // Drag & Drop
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('bg-luxuryGold', 'bg-opacity-10');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('bg-luxuryGold', 'bg-opacity-10');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('bg-luxuryGold', 'bg-opacity-10');
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        // Click to upload
+        dropzone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        // Remove / Reset events
+        removeBtn.addEventListener('click', resetUI);
+        resetAllBtn.addEventListener('click', resetUI);
+
+        // Split Image
+        splitBtn.addEventListener('click', processImageSplit);
+
+        // Download Zip
+        downloadZipBtn.addEventListener('click', downloadAsZip);
+
+
+        // --- Functions ---
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('กรุณาอัปโหลดไฟล์รูปภาพเท่านั้น');
+                return;
+            }
+
+            originalFileName = file.name.split('.')[0];
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                originalImage.src = e.target.result;
+                previewImage.src = e.target.result;
+                
+                // Switch UI
+                uploadSection.classList.add('hidden');
+                resultSection.classList.add('hidden');
+                previewSection.classList.remove('hidden');
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        function resetUI() {
+            fileInput.value = '';
+            previewImage.src = '';
+            splitBlobs = [];
+            
+            uploadSection.classList.remove('hidden');
+            previewSection.classList.add('hidden');
+            resultSection.classList.add('hidden');
+        }
+
+        async function processImageSplit() {
+            if (!originalImage.src) return;
+
+            // Wait for button animation or feel
+            splitBtn.textContent = "กำลังประมวลผล...";
+            splitBtn.disabled = true;
+
+            setTimeout(async () => {
+                try {
+                    await splitImageToGrid();
+                    
+                    // Show Results
+                    previewSection.classList.add('hidden');
+                    resultSection.classList.remove('hidden');
+                } catch (err) {
+                    console.error(err);
+                    alert("เกิดข้อผิดพลาดในการตัดภาพ");
+                } finally {
+                    splitBtn.textContent = "ตัดภาพเป็น 4 ช่อง";
+                    splitBtn.disabled = false;
+                }
+            }, 500); // Fake delay for UX
+        }
+
+        function splitImageToGrid() {
+            return new Promise((resolve) => {
+                const w = originalImage.naturalWidth;
+                const h = originalImage.naturalHeight;
+                const halfW = Math.floor(w / 2);
+                const halfH = Math.floor(h / 2);
+
+                // Coordinates for 4 quadrants: TL, TR, BL, BR
+                const quadrants = [
+                    { x: 0, y: 0, w: halfW, h: halfH },         // 0: Top-Left
+                    { x: halfW, y: 0, w: halfW, h: halfH },     // 1: Top-Right
+                    { x: 0, y: halfH, w: halfW, h: halfH },     // 2: Bottom-Left
+                    { x: halfW, y: halfH, w: halfW, h: halfH }  // 3: Bottom-Right
+                ];
+
+                const promises = quadrants.map((q, index) => {
+                    return new Promise((res) => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = q.w;
+                        canvas.height = q.h;
+                        const ctx = canvas.getContext('2d');
+                        
+                        // Draw specific part of original image to canvas
+                        // drawImage(img, sx, sy, sWidth, sHeight, dx, dy, dWidth, dHeight)
+                        ctx.drawImage(originalImage, q.x, q.y, q.w, q.h, 0, 0, q.w, q.h);
+                        
+                        canvas.toBlob((blob) => {
+                            // Display in DOM
+                            const url = URL.createObjectURL(blob);
+                            document.getElementById(`img-${index}`).src = url;
+                            res(blob);
+                        }, 'image/png', 1.0);
+                    });
+                });
+
+                Promise.all(promises).then(blobs => {
+                    splitBlobs = blobs;
+                    resolve();
+                });
+            });
+        }
+
+        function downloadSingle(index) {
+            if (!splitBlobs[index]) return;
+            const suffix = ['01', '02', '03', '04']; // เรียงตามลำดับที่คนทั่วไปเข้าใจ (ซ้ายไปขวา บนลงล่าง)
+            saveAs(splitBlobs[index], `${originalFileName}_split_${suffix[index]}.png`);
+        }
+
+        function downloadAsZip() {
+            if (splitBlobs.length !== 4) return;
+
+            const zip = new JSZip();
+            const folder = zip.folder("split_images");
+            const suffix = ['01', '02', '03', '04'];
+
+            splitBlobs.forEach((blob, i) => {
+                folder.file(`${originalFileName}_${suffix[i]}.png`, blob);
+            });
+
+            zip.generateAsync({type:"blob"}).then(function(content) {
+                saveAs(content, `${originalFileName}_split.zip`);
+            });
+        }
+
+        // Initialize Image object onload to be safe
+        originalImage.onload = () => {
+            // Ready to process
+        };
+
+    </script>
+</body>
+</html>
